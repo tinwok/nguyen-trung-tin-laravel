@@ -1,0 +1,70 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.backup
+.env.production.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Node.js
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+dist/
+build/
+
+# Frontend builds
+.next/
+out/
+.nuxt/
+.cache/
+.parcel-cache
+.parcel-build
+
+# PHP
+vendor/
+composer.phar
+composer.lock
+
+# Laravel
+bootstrap/cache/
+storage/logs/
+storage/framework/cache/
+storage/framework/sessions/
+storage/framework/views/
+public/hot
+public/storage
+
+# Testing
+coverage/
+.phpunit.result.cache
+phpunit.result.xml
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride
+.TemporaryItems
+.VolumeIcon.icns
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Local development
+.local/
+local.dev.*
+*.tmp
