@@ -12,15 +12,24 @@ class ProductsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $products = Products::with('categories')->get();
+        $query = Products::with('categories');
+
+        if ($request->sort_by && $request->sort_order) {
+            $query->orderBy(
+                $request->sort_by,
+                $request->sort_order
+            );
+        }
+
+        $products = $query->get();
+
         return response()->json([
             'message' => 'Lấy dữ liệu thành công',
-            'data' =>  $products
+            'data' => $products
         ]);
     }
-
     /**
      * Show the form for creating a new resource.
      */
@@ -66,31 +75,52 @@ class ProductsController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(ProductRequest $request, Products $products)
+    public function update(ProductRequest $request, Products $product)
     {
-        $products->update($request->validated());
+        $product->update($request->validated());
+
         if ($request->hasFile('image')) {
-            if ($products->image && Storage::disk('public')->exists('products/' . $products->image)) {
-                Storage::disk('public')->delete('products/' . $products->image);
-                // kiểm tra trong file có file đó rồi thì xoá trước khi update
+
+            if (
+                $product->image &&
+                Storage::disk('public')->exists('products/' . $product->image)
+            ) {
+                Storage::disk('public')->delete('products/' . $product->image);
             }
-            $extention = $request->file('image')->extension();
-            $filename = 'image' . $products->id . '.' . $extention;
-            $request->file('image')->storeAs('proproducts', $filename, 'public');
-            $products->update(['image' => $filename]); // lưu đường dẫn trên db
+
+            $extension = $request->file('image')->extension();
+
+            $filename = 'image' . $product->id . '.' . $extension;
+
+            $request->file('image')->storeAs(
+                'products',
+                $filename,
+                'public'
+            );
+
+            $product->update([
+                'image' => $filename
+            ]);
         }
 
         return response()->json([
-            'message' => 'Thêm dữ liệu thành công',
-            'data' =>  $products
-        ], 200);
+            'message' => 'Cập nhật thành công',
+            'data' => $product->fresh(),
+
+        ]);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Products $product)
+    public function destroy($id)
     {
-        Products::destroy($product);
+        $product = Products::findOrFail($id);
+
+        $product->delete();
+
+        return response()->json([
+            'message' => 'Deleted'
+        ]);
     }
 }
